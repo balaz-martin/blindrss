@@ -307,11 +307,11 @@ if not exist "!PRESERVE_DIR!\\rss.db" goto :restore_preserved_dist_data_cleanup
 	exit /b 0
 
 :sign_exe
+if defined SKIP_SIGN (
+    echo [BlindRSS Build] SKIP_SIGN is set. Skipping Authenticode signing ^(unsigned %MODE%^).
+    exit /b 0
+)
 if /I "%MODE%"=="build" (
-    if defined SKIP_SIGN (
-        echo [BlindRSS Build] SKIP_SIGN is set. Skipping Authenticode signing.
-        exit /b 0
-    )
     if not exist "%SIGNTOOL_EXE%" (
         echo [WARN] signtool.exe not found at "%SIGNTOOL_EXE%". Skipping signing for an unsigned build.
         exit /b 0
@@ -378,8 +378,8 @@ if not exist "%INSTALLER_PATH%" (
     echo [X] Installer was not created: "%INSTALLER_PATH%"
     exit /b 1
 )
+if defined SKIP_SIGN exit /b 0
 if /I "%MODE%"=="build" (
-    if defined SKIP_SIGN exit /b 0
     if not exist "%SIGNTOOL_EXE%" exit /b 0
 )
 echo [BlindRSS Build] Signing installer...

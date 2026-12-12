@@ -76,7 +76,7 @@ BlindRSS has no built-in updater. Users update by running a newer installer.
 
 - `SIGNTOOL_PATH`: override default signtool path.
 - `ISCC_PATH`: override the Inno Setup compiler path.
-- `SKIP_SIGN=1`: skip signing in `build` mode only. In `build` mode a missing signtool or certificate only prints a warning; `release` always requires a successful signature.
+- `SKIP_SIGN=1`: skip signing (`build` and `release`). Use it for `release` only when no code-signing certificate is available; Windows SmartScreen may warn about unsigned installers. Without it, a missing signtool or certificate only prints a warning in `build` mode, while `release` stops.
 
 ## Typical Usage
 
