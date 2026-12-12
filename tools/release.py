@@ -11,7 +11,8 @@ VERSION_FILE = os.path.join(ROOT, "core", "version.py")
 APP_NAME = "BlindRSS"
 
 SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?$")
-MINIMUM_VERSION = (1, 42, 0)
+# The fork restarted numbering at 1.7.0 (MAJOR.MINOR.PATCH).
+MINIMUM_VERSION = (1, 7, 0)
 
 
 def run_git(args):
