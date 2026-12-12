@@ -1,0 +1,424 @@
+@echo off
+setlocal enabledelayedexpansion
+
+set "SCRIPT_DIR=%~dp0"
+pushd "%SCRIPT_DIR%"
+
+set "MODE=%~1"
+if "%MODE%"=="" set "MODE=build"
+
+if /I "%MODE%"=="build" (
+    rem ok
+) else if /I "%MODE%"=="release" (
+    rem ok
+) else if /I "%MODE%"=="dry-run" (
+    rem ok
+) else (
+    echo Usage: build.bat ^<build^|release^|dry-run^>
+    exit /b 1
+)
+
+set "DEFAULT_SIGNTOOL=C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe"
+if defined SIGNTOOL_PATH (
+    set "SIGNTOOL_EXE=%SIGNTOOL_PATH%"
+) else (
+    set "SIGNTOOL_EXE=%DEFAULT_SIGNTOOL%"
+)
+
+if /I "%MODE%"=="dry-run" (
+    call :detect_python
+    if errorlevel 1 exit /b 1
+    set "TOOL_PY=!PYTHON_EXE!"
+    call :compute_next_version
+    if errorlevel 1 exit /b 1
+    echo [Dry Run] Latest tag: !LATEST_TAG!
+    echo [Dry Run] Next version: v!NEXT_VERSION! [!BUMP! bump]
+    echo [Dry Run] Would bump core/version.py, build, sign with "%SIGNTOOL_EXE%", zip, build the installer, tag, push, and create a GitHub release.
+    goto :done
+)
+
+call :setup_venv
+if errorlevel 1 exit /b 1
+set "TOOL_PY=%VENV_PYTHON%"
+
+if /I "%MODE%"=="release" (
+    call :compute_next_version
+    if errorlevel 1 exit /b 1
+    set "VERSION_NO_V=!NEXT_VERSION!"
+    set "VERSION_TAG=!NEXT_TAG!"
+    echo [BlindRSS Build] Bumping version to !VERSION_TAG!...
+    "%TOOL_PY%" tools\release.py bump-version --version !VERSION_NO_V!
+    if errorlevel 1 exit /b 1
+
+    call :build_app
+    if errorlevel 1 exit /b 1
+    call :sign_exe
+    if errorlevel 1 exit /b 1
+    call :zip_release
+    if errorlevel 1 exit /b 1
+    call :build_installer
+    if errorlevel 1 exit /b 1
+    call :write_notes
+    if errorlevel 1 exit /b 1
+    call :git_release
+    if errorlevel 1 exit /b 1
+) else (
+    call :compute_current_version
+    if errorlevel 1 exit /b 1
+    set "VERSION_NO_V=!CURRENT_VERSION!"
+    set "VERSION_TAG=v!CURRENT_VERSION!"
+
+    call :build_app
+    if errorlevel 1 exit /b 1
+    call :sign_exe
+    if errorlevel 1 exit /b 1
+    call :zip_release
+    if errorlevel 1 exit /b 1
+    call :build_installer
+    if errorlevel 1 exit /b 1
+)
+
+goto :done
+
+:detect_python
+set "PYTHON_EXE="
+where /q py
+if not errorlevel 1 (
+    for /f "delims=" %%P in ('py -3.12 -c "import sys; print(sys.executable)" 2^>nul') do (
+        set "PYTHON_EXE=%%P"
+    )
+)
+if defined PYTHON_EXE exit /b 0
+
+where /q py
+if not errorlevel 1 (
+    for /f "delims=" %%P in ('py -3 -c "import sys; print(sys.executable)" 2^>nul') do (
+        set "PYTHON_EXE=%%P"
+    )
+)
+if defined PYTHON_EXE exit /b 0
+
+where /q python
+if errorlevel 1 (
+    echo [X] Python not found. Install Python 3.12+ and ensure it is available (python/py).
+    exit /b 1
+)
+for /f "delims=" %%P in ('python -c "import sys; print(sys.executable)" 2^>nul') do (
+    set "PYTHON_EXE=%%P"
+)
+if not defined PYTHON_EXE (
+    echo [X] Python is present on PATH but failed to run (check Windows Store app execution aliases).
+    exit /b 1
+)
+exit /b 0
+
+:setup_venv
+set "VENV_DIR=%SCRIPT_DIR%.venv"
+echo [BlindRSS Build] Preparing Python environment...
+call :detect_python
+if errorlevel 1 exit /b 1
+
+if exist "%VENV_DIR%" (
+    if not exist "%VENV_DIR%\Scripts\python.exe" (
+        echo [BlindRSS Build] Existing virtualenv is incomplete. Recreating...
+        rd /s /q "%VENV_DIR%"
+    )
+)
+
+if not exist "%VENV_DIR%" (
+    "%PYTHON_EXE%" -m venv "%VENV_DIR%"
+    if errorlevel 1 exit /b 1
+)
+
+set "VENV_PYTHON=%VENV_DIR%\Scripts\python.exe"
+set "VENV_PIP=%VENV_DIR%\Scripts\pip.exe"
+set "VENV_PYINSTALLER=%VENV_DIR%\Scripts\pyinstaller.exe"
+
+if not exist "%VENV_PYTHON%" (
+    echo [X] Failed to create virtual environment at "%VENV_DIR%".
+    echo [X] Ensure Python is installed with venv support and try deleting the .venv folder.
+    exit /b 1
+)
+
+echo [BlindRSS Build] Updating build tools...
+"%VENV_PYTHON%" -m pip install --upgrade pip
+if errorlevel 1 exit /b 1
+"%VENV_PYTHON%" -m pip install --upgrade pyinstaller packaging
+if errorlevel 1 exit /b 1
+
+echo [BlindRSS Build] Installing dependencies from requirements.txt...
+if exist "requirements.txt" (
+	    "%VENV_PYTHON%" -m pip install -r requirements.txt
+	    if errorlevel 1 (
+	        echo [WARN] Dependency installation failed. Retrying without optional native dependency: webrtcvad
+	        set "REQ_NO_WEBRTCVAD=%TEMP%\blindrss_requirements_no_webrtcvad.txt"
+	        "%VENV_PYTHON%" tools\build_utils.py filter-requirements --input "requirements.txt" --output "!REQ_NO_WEBRTCVAD!" --exclude webrtcvad --exclude webrtcvad-wheels
+	        "%VENV_PYTHON%" -m pip install -r "!REQ_NO_WEBRTCVAD!"
+	        set "RC=!ERRORLEVEL!"
+	        del /f /q "!REQ_NO_WEBRTCVAD!" >nul 2>nul
+	        if not "!RC!"=="0" exit /b !RC!
+	    )
+) else (
+    echo [WARN] requirements.txt not found. Installing defaults...
+    "%VENV_PYTHON%" -m pip install wxPython feedparser requests beautifulsoup4 yt-dlp python-dateutil mutagen python-vlc pychromecast async-upnp-client pyatv trafilatura webrtcvad-wheels brotli html5lib lxml setuptools^<81
+    if errorlevel 1 exit /b 1
+)
+
+echo [BlindRSS Build] Ensuring yt-dlp binary is present...
+"%VENV_PYTHON%" -c "from core.dependency_check import _ensure_yt_dlp_cli; _ensure_yt_dlp_cli()"
+if not exist "%SCRIPT_DIR%bin\\yt-dlp.exe" (
+    echo [BlindRSS Build] Downloading yt-dlp.exe...
+    "%VENV_PYTHON%" -c "import pathlib, urllib.request; p=pathlib.Path(r'%SCRIPT_DIR%bin\\yt-dlp.exe'); p.parent.mkdir(parents=True, exist_ok=True); urllib.request.urlretrieve('https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe', p.as_posix())"
+)
+if not exist "%SCRIPT_DIR%bin\\yt-dlp.exe" (
+    echo [X] yt-dlp.exe not found in "%SCRIPT_DIR%bin". Build cannot continue.
+    exit /b 1
+)
+
+echo [BlindRSS Build] Ensuring Deno binary is present...
+if not exist "%SCRIPT_DIR%bin\\deno.exe" (
+    echo [BlindRSS Build] Downloading Deno...
+    "%VENV_PYTHON%" -c "import pathlib, urllib.request, zipfile, io; url='https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip'; bin_path=pathlib.Path(r'%SCRIPT_DIR%bin'); bin_path.mkdir(parents=True, exist_ok=True); print('Downloading Deno...'); data=urllib.request.urlopen(url).read(); print('Extracting...'); z=zipfile.ZipFile(io.BytesIO(data)); z.extract('deno.exe', bin_path); z.close()"
+)
+if not exist "%SCRIPT_DIR%bin\\deno.exe" (
+    echo [X] deno.exe not found in "%SCRIPT_DIR%bin". Build cannot continue.
+    exit /b 1
+)
+exit /b 0
+
+:compute_next_version
+echo [BlindRSS Build] Syncing tags...
+git fetch origin --tags --prune >nul 2>nul
+if errorlevel 1 echo [WARN] Failed to fetch tags from origin. Using local tags.
+for /f "usebackq tokens=1* delims==" %%A in (`"%TOOL_PY%" tools\release.py next-version`) do (
+    set "%%A=%%B"
+)
+if not defined NEXT_VERSION (
+    echo [X] Failed to compute next version.
+    exit /b 1
+)
+exit /b 0
+
+:compute_current_version
+for /f "usebackq tokens=1* delims==" %%A in (`"%TOOL_PY%" tools\release.py current-version`) do (
+    set "%%A=%%B"
+)
+if not defined CURRENT_VERSION (
+    echo [X] Failed to read current version.
+    exit /b 1
+)
+exit /b 0
+
+:write_notes
+set "DIST_DIR=%SCRIPT_DIR%dist"
+if not exist "%DIST_DIR%" mkdir "%DIST_DIR%"
+set "RELEASE_NOTES=%DIST_DIR%\release-notes-%VERSION_TAG%.md"
+set "SUMMARY_FILE=%DIST_DIR%\release-notes-summary.txt"
+echo [BlindRSS Build] Generating release notes...
+"%TOOL_PY%" tools\release.py write-notes --from-tag "%LATEST_TAG%" --to-tag "%VERSION_TAG%" --output "%RELEASE_NOTES%" --summary-output "%SUMMARY_FILE%"
+if errorlevel 1 exit /b 1
+exit /b 0
+
+:build_app
+echo [BlindRSS Build] Ensuring config.json exists...
+if not exist "%SCRIPT_DIR%config.json" (
+    echo { "active_provider": "local" } > "%SCRIPT_DIR%config.json"
+)
+
+rem Preserve local test data (e.g. rss.db) between iterative builds.
+rem This is only for MODE=build; release builds must always be clean.
+set "PRESERVE_DIR="
+if /I "%MODE%"=="build" (
+    set "DIST_APP_DIR=%SCRIPT_DIR%dist\\BlindRSS"
+	    if exist "!DIST_APP_DIR!\\rss.db" (
+	        set "PRESERVE_DIR=%TEMP%\\BlindRSS_dist_preserve_!RANDOM!"
+	        echo [BlindRSS Build] Preserving dist user data...
+	        call :copy_user_data "!DIST_APP_DIR!" "!PRESERVE_DIR!"
+	    )
+	)
+
+echo [BlindRSS Build] Cleaning previous build...
+if exist "%SCRIPT_DIR%build" rd /s /q "%SCRIPT_DIR%build"
+if exist "%SCRIPT_DIR%dist" rd /s /q "%SCRIPT_DIR%dist"
+
+echo [BlindRSS Build] Running PyInstaller (main.spec)...
+if exist "main.spec" (
+    "%VENV_PYTHON%" -m PyInstaller --clean --noconfirm main.spec
+) else (
+    echo [WARN] main.spec not found. Running basic one-file build...
+    "%VENV_PYTHON%" -m PyInstaller --onefile --noconfirm --name BlindRSS main.py
+)
+set "PYI_RC=%ERRORLEVEL%"
+if not "%PYI_RC%"=="0" (
+    call :restore_preserved_dist_data
+    exit /b %PYI_RC%
+)
+
+echo [BlindRSS Build] Refreshing VLC plugins cache...
+set "VLC_DIR=C:\Program Files\VideoLAN\VLC"
+if not exist "%VLC_DIR%\vlc-cache-gen.exe" set "VLC_DIR=C:\Program Files (x86)\VideoLAN\VLC"
+set "VLC_CACHE_GEN=%VLC_DIR%\vlc-cache-gen.exe"
+
+set "DIST_PLUGINS=%SCRIPT_DIR%dist\BlindRSS\_internal\plugins"
+if not exist "%DIST_PLUGINS%" set "DIST_PLUGINS=%SCRIPT_DIR%dist\BlindRSS\plugins"
+
+if exist "%DIST_PLUGINS%" (
+    if exist "%DIST_PLUGINS%\plugins.dat" del /f /q "%DIST_PLUGINS%\plugins.dat"
+    if exist "%VLC_CACHE_GEN%" (
+        "%VLC_CACHE_GEN%" "%DIST_PLUGINS%" >nul 2>nul
+    ) else (
+        echo [WARN] vlc-cache-gen.exe not found. Plugins cache will be rebuilt at runtime.
+    )
+) else (
+    echo [WARN] VLC plugins directory not found in dist. Skipping cache refresh.
+)
+
+echo [BlindRSS Build] Staging companion files into dist...
+if exist "%SCRIPT_DIR%README.md" copy /Y "%SCRIPT_DIR%README.md" "%SCRIPT_DIR%dist\README.md" >nul
+rem GPL v3 license text next to BlindRSS.exe (installer and portable ZIP).
+if exist "%SCRIPT_DIR%LICENSE" copy /Y "%SCRIPT_DIR%LICENSE" "%SCRIPT_DIR%dist\BlindRSS\LICENSE.txt" >nul
+
+call :restore_preserved_dist_data
+
+echo [BlindRSS Build] Copying exe to repo root...
+if exist "%SCRIPT_DIR%dist\BlindRSS.exe" copy /Y "%SCRIPT_DIR%dist\BlindRSS.exe" "%SCRIPT_DIR%BlindRSS.exe" >nul
+exit /b 0
+
+:restore_preserved_dist_data
+if not defined PRESERVE_DIR exit /b 0
+if not exist "!PRESERVE_DIR!\\rss.db" goto :restore_preserved_dist_data_cleanup
+
+	echo [BlindRSS Build] Restoring preserved dist user data...
+	call :copy_user_data "!PRESERVE_DIR!" "%SCRIPT_DIR%dist\\BlindRSS"
+
+:restore_preserved_dist_data_cleanup
+	rd /s /q "!PRESERVE_DIR!" >nul 2>nul
+	set "PRESERVE_DIR="
+	exit /b 0
+
+:copy_user_data
+	set "SRC=%~1"
+	set "DEST=%~2"
+	if not exist "!DEST!" mkdir "!DEST!" >nul 2>nul
+	for %%F in (rss.db rss.db-wal rss.db-shm) do (
+	    if exist "!SRC!\\%%F" copy /Y "!SRC!\\%%F" "!DEST!\\%%F" >nul 2>nul
+	)
+	if exist "!SRC!\\podcasts" xcopy /E /I /Y "!SRC!\\podcasts" "!DEST!\\podcasts" >nul 2>nul
+	exit /b 0
+
+:sign_exe
+if /I "%MODE%"=="build" (
+    if defined SKIP_SIGN (
+        echo [BlindRSS Build] SKIP_SIGN is set. Skipping Authenticode signing.
+        exit /b 0
+    )
+    if not exist "%SIGNTOOL_EXE%" (
+        echo [WARN] signtool.exe not found at "%SIGNTOOL_EXE%". Skipping signing for an unsigned build.
+        exit /b 0
+    )
+)
+if not exist "%SIGNTOOL_EXE%" (
+    echo [X] signtool.exe not found at "%SIGNTOOL_EXE%".
+    exit /b 1
+)
+set "EXE_PATH=%SCRIPT_DIR%dist\BlindRSS\BlindRSS.exe"
+if not exist "%EXE_PATH%" set "EXE_PATH=%SCRIPT_DIR%dist\BlindRSS.exe"
+if not exist "%EXE_PATH%" (
+    echo [X] BlindRSS.exe not found in dist output.
+    exit /b 1
+)
+echo [BlindRSS Build] Signing "%EXE_PATH%"...
+"%SIGNTOOL_EXE%" sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a "%EXE_PATH%"
+if errorlevel 1 (
+    if /I "%MODE%"=="build" (
+        echo [WARN] Signing failed ^(no code-signing certificate?^). Continuing with an unsigned build.
+        exit /b 0
+    )
+    exit /b 1
+)
+exit /b 0
+
+:zip_release
+set "ZIP_NAME=BlindRSS-v%VERSION_NO_V%.zip"
+set "ZIP_PATH=%SCRIPT_DIR%dist\%ZIP_NAME%"
+if exist "%ZIP_PATH%" del /f /q "%ZIP_PATH%"
+echo [BlindRSS Build] Creating zip "%ZIP_NAME%"...
+powershell -NoProfile -Command "Compress-Archive -Path '%SCRIPT_DIR%dist\BlindRSS' -DestinationPath '%ZIP_PATH%' -Force" >nul
+if errorlevel 1 exit /b 1
+copy /Y "%ZIP_PATH%" "%SCRIPT_DIR%BlindRSS.zip" >nul
+exit /b 0
+
+:find_iscc
+set "ISCC_EXE="
+if defined ISCC_PATH if exist "%ISCC_PATH%" set "ISCC_EXE=%ISCC_PATH%"
+if not defined ISCC_EXE if exist "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+if not defined ISCC_EXE if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%ProgramFiles%\Inno Setup 6\ISCC.exe"
+if not defined ISCC_EXE if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
+if not defined ISCC_EXE (
+    for /f "delims=" %%I in ('where ISCC.exe 2^>nul') do if not defined ISCC_EXE set "ISCC_EXE=%%I"
+)
+exit /b 0
+
+:build_installer
+call :find_iscc
+if not defined ISCC_EXE (
+    if /I "%MODE%"=="release" (
+        echo [X] Inno Setup 6 ^(ISCC.exe^) not found. Install it with: winget install JRSoftware.InnoSetup
+        exit /b 1
+    )
+    echo [WARN] Inno Setup 6 ^(ISCC.exe^) not found. Skipping installer. Install it with: winget install JRSoftware.InnoSetup
+    exit /b 0
+)
+set "INSTALLER_NAME=BlindRSS-Setup-v%VERSION_NO_V%.exe"
+set "INSTALLER_PATH=%SCRIPT_DIR%dist\%INSTALLER_NAME%"
+echo [BlindRSS Build] Building installer "%INSTALLER_NAME%"...
+"%ISCC_EXE%" /Q "/DAppVersion=%VERSION_NO_V%" "/DSourceDir=%SCRIPT_DIR%dist\BlindRSS" "/DOutputDir=%SCRIPT_DIR%dist" "%SCRIPT_DIR%installer.iss"
+if errorlevel 1 exit /b 1
+if not exist "%INSTALLER_PATH%" (
+    echo [X] Installer was not created: "%INSTALLER_PATH%"
+    exit /b 1
+)
+if /I "%MODE%"=="build" (
+    if defined SKIP_SIGN exit /b 0
+    if not exist "%SIGNTOOL_EXE%" exit /b 0
+)
+echo [BlindRSS Build] Signing installer...
+"%SIGNTOOL_EXE%" sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /a "%INSTALLER_PATH%"
+if errorlevel 1 (
+    if /I "%MODE%"=="build" (
+        echo [WARN] Signing failed ^(no code-signing certificate?^). Continuing with an unsigned build.
+        exit /b 0
+    )
+    exit /b 1
+)
+exit /b 0
+
+:git_release
+echo [BlindRSS Release] Committing version bump...
+git add core\version.py
+git commit -m "Release %VERSION_TAG%"
+if errorlevel 1 exit /b 1
+
+echo [BlindRSS Release] Tagging %VERSION_TAG%...
+git tag %VERSION_TAG%
+if errorlevel 1 exit /b 1
+
+echo [BlindRSS Release] Pushing branch and tag...
+git push origin HEAD
+if errorlevel 1 exit /b 1
+git push origin %VERSION_TAG%
+if errorlevel 1 exit /b 1
+
+echo [BlindRSS Release] Creating GitHub release...
+gh --version >nul 2>&1
+if errorlevel 1 (
+    echo [X] gh CLI not found in PATH.
+    exit /b 1
+)
+gh release create "%VERSION_TAG%" "%INSTALLER_PATH%" "%ZIP_PATH%" --title "%VERSION_TAG%" --notes-file "%RELEASE_NOTES%"
+if errorlevel 1 exit /b 1
+exit /b 0
+
+:done
+popd
+endlocal

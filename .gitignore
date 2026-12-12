@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+.pytest_cache/
+.tmp_test/
+
+# PyInstaller (main.spec is the build definition and must stay tracked)
+build/
+dist/
+*.spec
+!main.spec
+
+# Local build artifacts
+BlindRSS.zip
+BlindRSS.exe
+bin/
+
+# User data (never commit: settings, database, downloads, site-login cookies, WebView2 cache)
+config.json
+rss.db
+rss.db-wal
+rss.db-shm
+podcasts/
+accounts/
+webview/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# App logs
+*.log

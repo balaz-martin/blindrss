@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BlindRSS Help</title>
+<style>
+body { font-family: Segoe UI, Arial, sans-serif; max-width: 52em; margin: 1em auto; padding: 0 1em; line-height: 1.5; }
+table { border-collapse: collapse; } th, td { border: 1px solid #888; padding: .3em .6em; text-align: left; vertical-align: top; }
+kbd { font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<h1>BlindRSS Help</h1>
+<p>BlindRSS is an RSS reader and podcast player designed for screen reader users (NVDA, JAWS,
+Narrator). Open this help any time with <kbd>F1</kbd> or Help &gt; Help.</p>
+
+<h2>Contents</h2>
+<ul>
+<li><a href="#start">Getting started</a></li>
+<li><a href="#window">Main window</a></li>
+<li><a href="#feeds">Adding and managing feeds</a></li>
+<li><a href="#reading">Reading articles</a></li>
+<li><a href="#podcasts">Podcasts and the player</a></li>
+<li><a href="#aloud">Read aloud</a></li>
+<li><a href="#logins">Site logins</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#keys">Keyboard shortcuts</a></li>
+<li><a href="#data">Data, updates and uninstalling</a></li>
+<li><a href="#trouble">Troubleshooting</a></li>
+<li><a href="#license">License and credits</a></li>
+</ul>
+
+<h2 id="start">Getting started</h2>
+<p>A new installation has no feeds. On the first start BlindRSS offers the <strong>Czech Feed
+Catalog</strong>: pick the news sites and podcasts you want to follow. Open the catalog any time
+from File &gt; Czech Feed Catalog.</p>
+<ol>
+<li>Type part of a name into Search (diacritics optional); optionally choose a category and a type
+(articles or podcasts).</li>
+<li>Select a feed with the arrow keys; Details shows its description and address.</li>
+<li>Check feeds with Space and press <strong>Add Checked Feeds</strong>. Enter in the list adds the
+feed under the cursor right away.</li>
+</ol>
+<p>The feeds and their articles are saved in your database and downloaded immediately. Add only
+the feeds you really read: many feeds make refreshing slower (BlindRSS asks when you add more than
+50 at once).</p>
+
+<h2 id="window">Main window</h2>
+<p>The window has three parts; move between them with <kbd>Tab</kbd> and <kbd>Shift+Tab</kbd>:</p>
+<ol>
+<li><strong>Feed tree</strong>: the special views All, Unread, Read and Favorites, then categories
+and feeds.</li>
+<li><strong>Article list</strong> of the selected feed or view. The last row loads older articles.</li>
+<li><strong>Article content</strong>: title, date, author, a link to the original and the text.</li>
+</ol>
+<p>The search field (View &gt; Show Search Field) filters articles. Saved searches are set up in
+File &gt; Configure Persistent Search. Change the sort order in View &gt; Sort By. With the setting
+enabled, BlindRSS restores the last selected feed on start.</p>
+
+<h2 id="feeds">Adding and managing feeds</h2>
+<ul>
+<li><strong>Add Feed</strong> (<kbd>Ctrl+N</kbd>): paste an RSS/Atom address or just a website
+address; the feed is discovered automatically. YouTube, Rumble and Odysee links work too.</li>
+<li><strong>Find a Podcast or RSS Feed</strong> (<kbd>Ctrl+Shift+F</kbd>): searches Apple Podcasts,
+gPodder, Feedly, Reddit, the Fediverse, the Czech catalog and other sources.</li>
+<li><strong>Import and export OPML</strong> (File menu): move feeds from or to another reader.</li>
+<li>In the feed tree: <kbd>F2</kbd> edits a feed (title, address, category), <kbd>Delete</kbd>
+removes a feed or category. Add categories with File &gt; Add Category.</li>
+<li><strong>Refresh Feeds</strong>: <kbd>Ctrl+R</kbd>. Feeds also refresh automatically at the
+interval set in Settings.</li>
+<li><strong>Mark All Items as Read</strong>: File menu or the context menu.</li>
+</ul>
+
+<h2 id="reading">Reading articles</h2>
+<p>Articles are shown as a web page (Microsoft Edge WebView2). Your screen reader uses browse mode
+there, so you can navigate like on the web:</p>
+<table>
+<tr><th>Key (browse mode)</th><th>Moves to</th></tr>
+<tr><td><kbd>H</kbd> / <kbd>Shift+H</kbd></td><td>next / previous heading</td></tr>
+<tr><td><kbd>1</kbd> to <kbd>6</kbd></td><td>heading of that level</td></tr>
+<tr><td><kbd>K</kbd></td><td>link</td></tr>
+<tr><td><kbd>L</kbd>, <kbd>I</kbd></td><td>list, list item</td></tr>
+<tr><td><kbd>T</kbd></td><td>table</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd></td><td>leave the page to the next / previous part of the window</td></tr>
+</table>
+<p>Links open in your default browser. Application shortcuts work inside the page too. When a feed
+only contains a summary, BlindRSS downloads the full article from the web. If you prefer plain text,
+turn off the web page view in Settings &gt; General (applied after restart).</p>
+<p>In the article list, <kbd>Enter</kbd> or <kbd>Space</kbd> opens the article: a podcast or video
+plays in the player, other articles open in the browser. <kbd>Ctrl+D</kbd> adds the article to or
+removes it from Favorites. The context menu (Applications key or <kbd>Shift+F10</kbd>) offers more:
+mark as read/unread, open in browser, copy link, download, detect audio, or delete the article
+(<kbd>Delete</kbd>).</p>
+
+<h2 id="podcasts">Podcasts and the player</h2>
+<p>The player (<kbd>Ctrl+P</kbd> shows or hides it) opens immediately and loads the media in the
+background. Episodes remember where you stopped.</p>
+<ul>
+<li><kbd>Ctrl+Left</kbd> / <kbd>Ctrl+Right</kbd>: seek back / forward (hold to repeat).</li>
+<li><kbd>Ctrl+Up</kbd> / <kbd>Ctrl+Down</kbd>: volume.</li>
+<li><kbd>Ctrl+Shift+Left</kbd> / <kbd>Right</kbd>: previous / next chapter.</li>
+<li>Keyboard media keys and the tray icon controls work as well.</li>
+</ul>
+<p>Settings include skip silence, playback speed, seek step, automatic podcast downloads, and
+casting to Chromecast, DLNA or AirPlay.</p>
+
+<h2 id="aloud">Read aloud</h2>
+<p><kbd>F5</kbd> reads the selected article with its own voice, independently of your screen reader;
+press again to pause and resume, <kbd>Shift+F5</kbd> stops. From the article list the title and
+text are read; from the article content reading starts at the cursor.</p>
+<p>Choose the voice in Tools &gt; Speech Settings: Windows voices (offline), Microsoft Edge neural
+voices (free, online), Azure, Google Cloud, Gemini or OpenAI. The sliders set rate, pitch and
+volume; Test voice plays a sample.</p>
+
+<h2 id="logins">Site logins</h2>
+<p>For websites with subscriber-only content, open Tools &gt; Site Logins and Cookies:</p>
+<ul>
+<li><strong>Log in</strong> opens the login page in a built-in browser window. Log in as usual and
+press Save login (<kbd>Ctrl+S</kbd>).</li>
+<li><strong>Import from browser</strong> (Firefox, Edge, Chrome and others) or <strong>import a
+cookie file</strong>.</li>
+</ul>
+<p>Cookies are sent only to the account's websites and are stored encrypted for your Windows
+account.</p>
+
+<h2 id="settings">Settings</h2>
+<p>Tools &gt; Settings includes: interface language (follow Windows, Czech, English), refresh
+interval, retention of articles and downloads, sounds, Windows notifications for new articles,
+start with Windows, minimize to the tray, the web page article view and player options. Language and
+article view changes apply after a restart.</p>
+
+<h2 id="keys">Keyboard shortcuts</h2>
+<table>
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td><kbd>F1</kbd></td><td>Help</td></tr>
+<tr><td><kbd>Ctrl+N</kbd></td><td>Add feed</td></tr>
+<tr><td><kbd>Ctrl+R</kbd></td><td>Refresh feeds</td></tr>
+<tr><td><kbd>Ctrl+Shift+F</kbd></td><td>Find a podcast or RSS feed</td></tr>
+<tr><td><kbd>Ctrl+D</kbd></td><td>Add to / remove from Favorites</td></tr>
+<tr><td><kbd>Enter</kbd>, <kbd>Space</kbd></td><td>Open or play the article (article list)</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Edit feed (feed tree)</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Remove feed or category (feed tree)</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Delete article (article list)</td></tr>
+<tr><td><kbd>F5</kbd></td><td>Read aloud / pause / resume</td></tr>
+<tr><td><kbd>Shift+F5</kbd></td><td>Stop reading</td></tr>
+<tr><td><kbd>Ctrl+P</kbd></td><td>Show or hide the player</td></tr>
+<tr><td><kbd>Ctrl+Left / Right</kbd></td><td>Seek back / forward</td></tr>
+<tr><td><kbd>Ctrl+Up / Down</kbd></td><td>Player volume</td></tr>
+<tr><td><kbd>Ctrl+Shift+Left / Right</kbd></td><td>Previous / next chapter</td></tr>
+<tr><td><kbd>Tab</kbd>, <kbd>Shift+Tab</kbd></td><td>Move between feed tree, article list and content</td></tr>
+<tr><td><kbd>Alt</kbd>, <kbd>F10</kbd></td><td>Menu bar</td></tr>
+</table>
+
+<h2 id="data">Data, updates and uninstalling</h2>
+<ul>
+<li>BlindRSS is installed for the current user in <code>%LOCALAPPDATA%\Programs\BlindRSS</code>.
+Your data is there too: <code>rss.db</code> (feeds and articles), <code>config.json</code>
+(settings), <code>podcasts</code> (downloaded episodes) and <code>accounts</code> (site logins).</li>
+<li>To back up, copy these files and folders, or export your feeds to OPML.</li>
+<li><strong>Updating</strong>: download and run a newer installer. Your data is kept. The app does not
+update itself.</li>
+<li><strong>Uninstalling</strong> asks whether to delete your data too. If data from an earlier
+installation is left in the folder, the installer asks whether to use it or start with an empty
+database (the old data is moved to a backup folder).</li>
+</ul>
+
+<h2 id="trouble">Troubleshooting</h2>
+<ul>
+<li><strong>A feed does not load</strong>: check its address (<kbd>F2</kbd> in the feed tree) and
+your connection; some sites temporarily block automated downloads.</li>
+<li><strong>An article is cut short</strong>: the site may need a login; use Site Logins.</li>
+<li><strong>Articles are not shown as a web page</strong>: the Microsoft Edge WebView2 Runtime is
+missing (it is part of Windows 11); BlindRSS uses plain text instead.</li>
+<li><strong>A video or podcast does not play</strong>: the player needs VLC; BlindRSS warns on start
+when tools (VLC, yt-dlp, ffmpeg) are missing.</li>
+<li>Report bugs at <a href="https://github.com/balaz-martin/blindrss/issues">github.com/balaz-martin/blindrss/issues</a>.</li>
+</ul>
+
+<h2 id="license">License and credits</h2>
+<p>BlindRSS is free software released under the <strong>GNU General Public License version 3</strong>
+(<code>LICENSE.txt</code> in the application folder). It comes with no warranty.</p>
+<p>Original author: serrebi. This fork is maintained by Martin Baláž:
+<a href="https://github.com/balaz-martin/blindrss">github.com/balaz-martin/blindrss</a>.</p>
+</body>
+</html>

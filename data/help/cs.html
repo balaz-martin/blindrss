@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Nápověda BlindRSS</title>
+<style>
+body { font-family: Segoe UI, Arial, sans-serif; max-width: 52em; margin: 1em auto; padding: 0 1em; line-height: 1.5; }
+table { border-collapse: collapse; } th, td { border: 1px solid #888; padding: .3em .6em; text-align: left; vertical-align: top; }
+kbd { font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<h1>Nápověda BlindRSS</h1>
+<p>BlindRSS je čtečka RSS kanálů a přehrávač podcastů navržená pro práci se čtečkou obrazovky
+(NVDA, JAWS, Předčítání). Tuto nápovědu otevřete kdykoli klávesou <kbd>F1</kbd> nebo z nabídky
+Nápověda &gt; Nápověda.</p>
+
+<h2>Obsah</h2>
+<ul>
+<li><a href="#zaciname">Začínáme</a></li>
+<li><a href="#okno">Hlavní okno</a></li>
+<li><a href="#kanaly">Přidávání a správa kanálů</a></li>
+<li><a href="#cteni">Čtení článků</a></li>
+<li><a href="#podcasty">Podcasty a přehrávač</a></li>
+<li><a href="#nahlas">Čtení nahlas</a></li>
+<li><a href="#prihlaseni">Přihlášení na webech</a></li>
+<li><a href="#nastaveni">Nastavení</a></li>
+<li><a href="#zkratky">Klávesové zkratky</a></li>
+<li><a href="#data">Data, aktualizace a odinstalace</a></li>
+<li><a href="#potize">Řešení potíží</a></li>
+<li><a href="#licence">Licence a autoři</a></li>
+</ul>
+
+<h2 id="zaciname">Začínáme</h2>
+<p>Po instalaci je seznam kanálů prázdný. Při prvním spuštění BlindRSS nabídne
+<strong>Katalog českých kanálů</strong>: vyberte si zpravodajské weby a podcasty, které chcete
+sledovat. Katalog můžete otevřít kdykoli z nabídky Soubor &gt; Katalog českých kanálů.</p>
+<ol>
+<li>Do pole Hledat napište část názvu (diakritika není nutná), případně zvolte kategorii a typ
+(články nebo podcasty).</li>
+<li>Šipkami vyberte kanál, v poli Podrobnosti uvidíte jeho popis a adresu.</li>
+<li>Kanály zaškrtněte mezerníkem a stiskněte <strong>Přidat zaškrtnuté kanály</strong>.
+Enter v seznamu přidá rovnou kanál pod kurzorem.</li>
+</ol>
+<p>Kanály i jejich články se uloží do databáze a hned se začnou stahovat. Přidávejte jen kanály,
+které opravdu čtete: velké množství kanálů zpomaluje obnovování (při více než 50 kanálech najednou
+se BlindRSS zeptá).</p>
+
+<h2 id="okno">Hlavní okno</h2>
+<p>Okno má tři části, mezi nimiž se přepínáte klávesou <kbd>Tab</kbd> a <kbd>Shift+Tab</kbd>:</p>
+<ol>
+<li><strong>Strom kanálů</strong>: zvláštní pohledy Vše, Nepřečtené, Přečtené a Oblíbené, pod nimi
+kategorie a kanály.</li>
+<li><strong>Seznam článků</strong> vybraného kanálu nebo pohledu. Na konci seznamu je položka pro
+načtení starších článků.</li>
+<li><strong>Obsah článku</strong>: nadpis, datum, autor, odkaz na původní článek a text.</li>
+</ol>
+<p>Pole Hledat (Zobrazit &gt; Zobrazit vyhledávací pole) filtruje články. Uložená hledání nastavíte
+v Soubor &gt; Nastavit trvalá hledání. Řazení článků změníte v Zobrazit &gt; Řadit podle.
+Při zapnutém nastavení si BlindRSS pamatuje naposledy vybraný kanál.</p>
+
+<h2 id="kanaly">Přidávání a správa kanálů</h2>
+<ul>
+<li><strong>Přidat kanál</strong> (<kbd>Ctrl+N</kbd>): vložte adresu RSS/Atom kanálu nebo jen adresu
+webu, kanál se dohledá sám. Podporované jsou i odkazy na YouTube, Rumble a Odysee.</li>
+<li><strong>Najít podcast nebo RSS kanál</strong> (<kbd>Ctrl+Shift+F</kbd>): hledání v Apple
+Podcasts, gPodder, Feedly, Reddit, Fediverse, katalogu českých kanálů a dalších zdrojích.</li>
+<li><strong>Import a export OPML</strong> (nabídka Soubor): přenos kanálů z jiné čtečky a do ní.</li>
+<li>Ve stromu kanálů: <kbd>F2</kbd> upraví kanál (název, adresa, kategorie), <kbd>Delete</kbd>
+odebere kanál nebo kategorii. Kategorie přidáte v Soubor &gt; Přidat kategorii.</li>
+<li><strong>Obnovit kanály</strong>: <kbd>Ctrl+R</kbd>. Kanály se obnovují i automaticky podle
+intervalu v Nastavení.</li>
+<li><strong>Označit vše jako přečtené</strong>: nabídka Soubor nebo místní nabídka.</li>
+</ul>
+
+<h2 id="cteni">Čtení článků</h2>
+<p>Článek se zobrazuje jako webová stránka (Microsoft Edge WebView2). Čtečka obrazovky v ní používá
+režim prohlížení, takže se dá pohybovat jako na webu:</p>
+<table>
+<tr><th>Klávesa (režim prohlížení)</th><th>Přejde na</th></tr>
+<tr><td><kbd>H</kbd> / <kbd>Shift+H</kbd></td><td>další / předchozí nadpis</td></tr>
+<tr><td><kbd>1</kbd> až <kbd>6</kbd></td><td>nadpis dané úrovně</td></tr>
+<tr><td><kbd>K</kbd></td><td>odkaz</td></tr>
+<tr><td><kbd>L</kbd>, <kbd>I</kbd></td><td>seznam, položka seznamu</td></tr>
+<tr><td><kbd>T</kbd></td><td>tabulka</td></tr>
+<tr><td><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd></td><td>opustí stránku na další / předchozí část okna</td></tr>
+</table>
+<p>Odkazy se otevírají ve výchozím prohlížeči. Klávesové zkratky aplikace fungují i uvnitř stránky.
+Pokud kanál obsahuje jen úryvek, BlindRSS stáhne celý článek z webu. Pokud vám webové zobrazení
+nevyhovuje, vypněte v Nastavení &gt; Obecné volbu zobrazení článků jako webové stránky; použije se
+prosté textové pole (po restartu).</p>
+<p>V seznamu článků otevře <kbd>Enter</kbd> nebo <kbd>Mezerník</kbd> článek: podcast nebo video
+se přehraje v přehrávači, jinak se článek otevře v prohlížeči. <kbd>Ctrl+D</kbd> přidá článek do
+oblíbených nebo ho z nich odebere. Místní nabídka (klávesa Aplikace nebo <kbd>Shift+F10</kbd>)
+nabízí další akce: označit jako přečtené/nepřečtené, otevřít v prohlížeči, kopírovat odkaz,
+stáhnout, vyhledat zvuk v článku nebo článek smazat (<kbd>Delete</kbd>).</p>
+
+<h2 id="podcasty">Podcasty a přehrávač</h2>
+<p>Přehrávač (<kbd>Ctrl+P</kbd> ho zobrazí nebo skryje) se otevře hned a médium se načítá na pozadí.
+Rozehrané díly si pamatují pozici.</p>
+<ul>
+<li><kbd>Ctrl+Šipka vlevo</kbd> / <kbd>Ctrl+Šipka vpravo</kbd>: posun zpět / vpřed (podržením
+opakovaně).</li>
+<li><kbd>Ctrl+Šipka nahoru</kbd> / <kbd>Ctrl+Šipka dolů</kbd>: hlasitost.</li>
+<li><kbd>Ctrl+Shift+Šipka vlevo</kbd> / <kbd>vpravo</kbd>: předchozí / další kapitola.</li>
+<li>Fungují i multimediální klávesy klávesnice a ovládání v ikoně v oznamovací oblasti.</li>
+</ul>
+<p>V Nastavení lze zapnout přeskakování ticha, rychlost přehrávání, velikost kroku posunu,
+automatické stahování podcastů a přehrávání na Chromecastu, DLNA nebo AirPlay.</p>
+
+<h2 id="nahlas">Čtení nahlas</h2>
+<p><kbd>F5</kbd> přečte vybraný článek vlastním hlasem nezávisle na čtečce obrazovky; další stisk
+čtení pozastaví a obnoví, <kbd>Shift+F5</kbd> ho zastaví. Ze seznamu článků se čte nadpis a text,
+z obsahu článku se čte od místa kurzoru.</p>
+<p>Hlas vyberete v Nástroje &gt; Nastavení hlasu: hlasy Windows (offline, česky např. Jakub),
+neurální hlasy Microsoft Edge (zdarma, online), Azure, Google Cloud, Gemini nebo OpenAI.
+Posuvníky nastavují rychlost, výšku hlasu a hlasitost; tlačítko Vyzkoušet hlas přehraje ukázku.</p>
+
+<h2 id="prihlaseni">Přihlášení na webech</h2>
+<p>Pro weby, kde je obsah jen pro předplatitele (iDNES.cz, Deník N, Respekt, Hospodářské noviny a
+další), otevřete Nástroje &gt; Přihlášení na webech a cookies:</p>
+<ul>
+<li><strong>Přihlásit</strong>: otevře přihlašovací stránku ve vestavěném okně prohlížeče.
+Přihlaste se jako obvykle a stiskněte Uložit přihlášení (<kbd>Ctrl+S</kbd>).</li>
+<li><strong>Importovat z prohlížeče</strong> (Firefox, Edge, Chrome a další) nebo
+<strong>importovat soubor s cookies</strong>.</li>
+</ul>
+<p>Cookies se posílají jen na weby daného účtu a ukládají se zašifrovaně pro váš účet Windows.</p>
+
+<h2 id="nastaveni">Nastavení</h2>
+<p>Nástroje &gt; Nastavení obsahuje mimo jiné: jazyk rozhraní (podle Windows, čeština, angličtina),
+interval obnovování, uchovávání článků a stažených souborů, zvuky, oznámení Windows o nových
+článcích, spuštění po přihlášení do Windows, minimalizaci do oznamovací oblasti, webové zobrazení
+článků a nastavení přehrávače. Změna jazyka a zobrazení článků se projeví po restartu.</p>
+
+<h2 id="zkratky">Klávesové zkratky</h2>
+<table>
+<tr><th>Klávesa</th><th>Akce</th></tr>
+<tr><td><kbd>F1</kbd></td><td>Nápověda</td></tr>
+<tr><td><kbd>Ctrl+N</kbd></td><td>Přidat kanál</td></tr>
+<tr><td><kbd>Ctrl+R</kbd></td><td>Obnovit kanály</td></tr>
+<tr><td><kbd>Ctrl+Shift+F</kbd></td><td>Najít podcast nebo RSS kanál</td></tr>
+<tr><td><kbd>Ctrl+D</kbd></td><td>Přidat do oblíbených / odebrat z oblíbených</td></tr>
+<tr><td><kbd>Enter</kbd>, <kbd>Mezerník</kbd></td><td>Otevřít nebo přehrát článek (v seznamu článků)</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Upravit kanál (ve stromu kanálů)</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Odebrat kanál nebo kategorii (ve stromu kanálů)</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Smazat článek (v seznamu článků)</td></tr>
+<tr><td><kbd>F5</kbd></td><td>Číst nahlas / pozastavit / pokračovat</td></tr>
+<tr><td><kbd>Shift+F5</kbd></td><td>Zastavit čtení</td></tr>
+<tr><td><kbd>Ctrl+P</kbd></td><td>Zobrazit nebo skrýt přehrávač</td></tr>
+<tr><td><kbd>Ctrl+Šipka vlevo / vpravo</kbd></td><td>Posun v přehrávání zpět / vpřed</td></tr>
+<tr><td><kbd>Ctrl+Šipka nahoru / dolů</kbd></td><td>Hlasitost přehrávače</td></tr>
+<tr><td><kbd>Ctrl+Shift+Šipka vlevo / vpravo</kbd></td><td>Předchozí / další kapitola</td></tr>
+<tr><td><kbd>Tab</kbd>, <kbd>Shift+Tab</kbd></td><td>Přechod mezi stromem kanálů, seznamem článků a obsahem</td></tr>
+<tr><td><kbd>Alt</kbd>, <kbd>F10</kbd></td><td>Panel nabídek</td></tr>
+</table>
+
+<h2 id="data">Data, aktualizace a odinstalace</h2>
+<ul>
+<li>BlindRSS se instaluje jen pro aktuálního uživatele do složky
+<code>%LOCALAPPDATA%\Programs\BlindRSS</code>. Tam jsou i vaše data: <code>rss.db</code> (kanály a
+články), <code>config.json</code> (nastavení), <code>podcasts</code> (stažené díly) a
+<code>accounts</code> (přihlášení na webech).</li>
+<li>Pro zálohu zkopírujte tyto soubory a složky, nebo kanály exportujte do OPML.</li>
+<li><strong>Aktualizace</strong>: stáhněte novější instalátor a spusťte ho. Data zůstanou zachována.
+Aplikace se sama neaktualizuje.</li>
+<li><strong>Odinstalace</strong> se zeptá, zda smazat i vaše data. Pokud v instalační složce zůstala
+data z dřívější instalace, instalátor se zeptá, zda je použít, nebo začít s prázdnou databází
+(stará data přesune do zálohy).</li>
+</ul>
+
+<h2 id="potize">Řešení potíží</h2>
+<ul>
+<li><strong>Kanál se nenačítá</strong>: zkontrolujte adresu (<kbd>F2</kbd> ve stromu kanálů) a
+připojení k internetu; některé weby dočasně blokují automatické stahování.</li>
+<li><strong>Článek se zobrazuje jen zkráceně</strong>: web může vyžadovat přihlášení; použijte
+Přihlášení na webech.</li>
+<li><strong>Obsah článku se nezobrazuje jako webová stránka</strong>: chybí Microsoft Edge WebView2
+Runtime (je součástí Windows 11); BlindRSS pak použije prostý text.</li>
+<li><strong>Video nebo podcast nejde přehrát</strong>: přehrávač vyžaduje VLC; při chybějících
+nástrojích (VLC, yt-dlp, ffmpeg) vás BlindRSS při spuštění upozorní.</li>
+<li>Chyby hlaste na <a href="https://github.com/balaz-martin/blindrss/issues">github.com/balaz-martin/blindrss/issues</a>.</li>
+</ul>
+
+<h2 id="licence">Licence a autoři</h2>
+<p>BlindRSS je svobodný software šířený pod licencí <strong>GNU General Public License verze 3</strong>
+(soubor <code>LICENSE.txt</code> ve složce aplikace). Program je poskytován bez jakékoli záruky.</p>
+<p>Původní autor: serrebi. Tuto verzi (fork) spravuje Martin Baláž:
+<a href="https://github.com/balaz-martin/blindrss">github.com/balaz-martin/blindrss</a>.</p>
+</body>
+</html>
