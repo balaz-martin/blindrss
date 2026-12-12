@@ -396,8 +396,13 @@ exit /b 0
 :git_release
 echo [BlindRSS Release] Committing version bump...
 git add core\version.py
-git commit -m "Release %VERSION_TAG%"
-if errorlevel 1 exit /b 1
+git diff --cached --quiet
+if errorlevel 1 (
+    git commit -m "Release %VERSION_TAG%"
+    if errorlevel 1 exit /b 1
+) else (
+    echo [BlindRSS Release] core\version.py is already %VERSION_TAG%, nothing to commit.
+)
 
 echo [BlindRSS Release] Tagging %VERSION_TAG%...
 git tag %VERSION_TAG%
