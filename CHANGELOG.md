@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.1 (2026-12-13)
 
 - Read aloud (F5) with Microsoft Edge voices no longer stops after the first few words. When the
   next part of the text was not synthesized yet, the reader skipped all remaining parts; it now
