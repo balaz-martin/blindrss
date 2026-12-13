@@ -221,3 +221,61 @@ def test_speech_slider_has_accessible_name_and_value():
         frame.Destroy()
         if app is not None:
             app.Destroy()
+
+
+def test_reader_waits_for_slow_chunk_instead_of_skipping(monkeypatch):
+    """Regression: with a slow online engine (Edge) the reader skipped every chunk not yet
+    synthesized when the previous one ended, so reading stopped after the first few words."""
+    import wx
+    import vlc
+    from gui import speech_reader as sr
+
+    app = wx.App(False) if not wx.GetApp() else None
+    frame = wx.Frame(None)
+    try:
+        class FakePlayer:
+            def __init__(self):
+                self.state = vlc.State.Ended
+                self.played = []
+
+            def get_state(self):
+                return self.state
+
+        reader = sr.SpeechReader(frame, FakeConfig())
+        reader._timer.Stop()
+        player = FakePlayer()
+        reader._player = player
+        reader._instance_pitch = 0.0
+        reader._vlc_ended = (vlc.State.Ended, vlc.State.Error, vlc.State.Stopped)
+        reader._engine = tts.EdgeEngine({})
+        reader._chunks = ["one", "two", "three"]
+        reader._para_ends = set()
+        reader._pending = True
+        reader.state = reader.PREPARING
+        monkeypatch.setattr(reader, "_ensure_player", lambda pitch: True)
+
+        def play(path):
+            player.played.append(path)
+            player.state = vlc.State.Playing
+            reader._started_at = 0.0
+
+        monkeypatch.setattr(reader, "_play_file", play)
+        monkeypatch.setattr(sr, "_remove", lambda path: None)
+
+        reader._files = {0: "c0"}
+        reader._on_timer(None)
+        assert player.played == ["c0"] and reader.state == reader.PLAYING
+
+        player.state = vlc.State.Ended  # chunk 0 done, chunk 1 still synthesizing
+        for _i in range(5):
+            reader._on_timer(None)
+        assert reader._index == 1 and reader.state == reader.PLAYING
+
+        reader._files[1] = "c1"
+        reader._on_timer(None)
+        assert player.played == ["c0", "c1"] and reader._index == 1
+    finally:
+        reader._timer.Stop()
+        frame.Destroy()
+        if app is not None:
+            app.Destroy()

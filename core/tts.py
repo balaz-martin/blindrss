@@ -455,7 +455,9 @@ class SapiEngine(Engine):
 class EdgeEngine(Engine):
     id = "edge"
     name = "Microsoft Edge (online, free)"
-    max_chars = 3000
+    # The service synthesizes only ~7x faster than real time: shorter chunks keep the next
+    # one ready before the previous one ends (1000 chars ~ 20 s to synthesize, ~65 s of speech).
+    max_chars = 1000
 
     def list_voices(self) -> list[Voice]:
         try:

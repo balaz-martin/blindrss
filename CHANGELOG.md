@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Read aloud (F5) with Microsoft Edge voices no longer stops after the first few words. When the
+  next part of the text was not synthesized yet, the reader skipped all remaining parts; it now
+  waits for them. Edge text parts are shorter, so the next one is ready in time.
+- View > Show Categories in Feed Tree: turn it off to see only an alphabetical list of feeds
+  without category folders.
+
 ## 1.7.0 (2026-12-12)
 
 First release of the fork distributed as an installer (`BlindRSS-Setup-v1.7.0.exe`).

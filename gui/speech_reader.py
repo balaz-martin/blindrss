@@ -41,6 +41,7 @@ class SpeechReader(wx.EvtHandler):
         self._pause_s = 0.0
         self._wait_until = 0.0
         self._index = 0
+        self._pending = True  # the chunk at _index has not started playing yet
         self._started_at = 0.0
         self._engine = None
         self._params = tts.VoiceParams()
@@ -78,6 +79,7 @@ class SpeechReader(wx.EvtHandler):
         self._pause_s = pause_ms / 1000.0
         self._wait_until = 0.0
         self._index = 0
+        self._pending = True
         self._files = {}
         self._gen += 1
         gen = self._gen
@@ -205,7 +207,7 @@ class SpeechReader(wx.EvtHandler):
                 if now < self._wait_until:
                     return
                 self._wait_until = 0.0
-            else:
+            elif not self._pending:
                 state = self._player.get_state()
                 if state not in self._vlc_ended or now - self._started_at < 0.3:
                     return
@@ -213,6 +215,9 @@ class SpeechReader(wx.EvtHandler):
                     _remove(self._files.pop(self._index, ""))
                 finished_index = self._index
                 self._index += 1
+                # Until the next chunk starts, the player stays "ended": do not advance again
+                # while that chunk is still being synthesized (slow online engines).
+                self._pending = True
                 if self._index >= len(self._chunks):
                     self.stop(announce=False)
                     self._status(_("Finished reading."))
@@ -234,6 +239,7 @@ class SpeechReader(wx.EvtHandler):
             return
         first = self.state == self.PREPARING and self._index == 0
         self._play_file(path)
+        self._pending = False
         self.state = self.PLAYING
         if first:
             self._status(_("Reading aloud. F5 pauses, Shift+F5 stops."))

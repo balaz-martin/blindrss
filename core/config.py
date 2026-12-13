@@ -94,6 +94,7 @@ DEFAULT_CONFIG = {
     "article_retention": "Unlimited",
     "persistent_searches": [],
     "show_search_field": True,
+    "show_tree_categories": True,  # False: the feed tree is a flat list of feeds without category folders
     "search_mode": "title_content",
     # Translation (future/experimental feature wiring)
     "translation_enabled": False,

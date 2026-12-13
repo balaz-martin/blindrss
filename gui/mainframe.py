@@ -836,6 +836,16 @@ class MainFrame(wx.Frame):
         except Exception:
             self._set_search_visible(True)
 
+    def _show_tree_categories(self) -> bool:
+        return bool(self.config_manager.get("show_tree_categories", True))
+
+    def on_toggle_tree_categories(self, event):
+        show = bool(event.IsChecked())
+        if show == self._show_tree_categories():
+            return
+        self.config_manager.set("show_tree_categories", show)
+        self.refresh_feeds()
+
     def on_change_sort_by(self, event):
         sort_by = self._sort_by_menu_items.get(int(event.GetId()), "date")
         sort_by = self._normalize_article_sort_by(sort_by)
@@ -1283,6 +1293,11 @@ class MainFrame(wx.Frame):
         self._show_search_item = show_search_item
         # Ctrl+P is handled globally (see main.py GlobalMediaKeyFilter). Do not make it a menu accelerator.
         player_item = view_menu.Append(wx.ID_ANY, _("Show/Hide &Player (Ctrl+P)"), _("Show or hide the media player window"))
+        show_categories_item = view_menu.AppendCheckItem(
+            wx.ID_ANY, _("Show &Categories in Feed Tree"),
+            _("Group feeds into category folders, or show only a list of feeds"))
+        show_categories_item.Check(self._show_tree_categories())
+        self._show_categories_item = show_categories_item
         view_menu.AppendSeparator()
 
         sort_menu = wx.Menu()
@@ -1399,6 +1414,7 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_MENU, self.on_configure_persistent_search, persistent_search_item)
         self.Bind(wx.EVT_MENU, self.on_add_shortcuts, add_shortcuts_item)
         self.Bind(wx.EVT_MENU, self.on_toggle_search_field, show_search_item)
+        self.Bind(wx.EVT_MENU, self.on_toggle_tree_categories, show_categories_item)
         self.Bind(wx.EVT_MENU, self.on_show_player, player_item)
         self.Bind(wx.EVT_MENU, self.on_show_player, player_toggle_item)
         self.Bind(wx.EVT_MENU, self.on_player_play_pause, player_play_pause_item)
@@ -3479,8 +3495,18 @@ class MainFrame(wx.Frame):
                 for child_cat in children_of.get(cat, []):
                     _add_category_node(child_cat, cat_node)
 
-            for cat in top_level_cats:
-                _add_category_node(cat, self.root)
+            if self._show_tree_categories():
+                for cat in top_level_cats:
+                    _add_category_node(cat, self.root)
+            else:
+                # Flat list: every feed right under the special views, without category folders.
+                for feed in sorted(feeds, key=lambda f: (f.title or "").lower()):
+                    title = f"{feed.title} ({feed.unread_count})" if feed.unread_count > 0 else feed.title
+                    node = self.tree.AppendItem(self.root, title)
+                    self.tree.SetItemData(node, {"type": "feed", "id": feed.id})
+                    self.feed_nodes[feed.id] = node
+                    if selected_data and selected_data["type"] == "feed" and selected_data["id"] == feed.id:
+                        item_to_select = node
 
             self.tree.ExpandAll()
 

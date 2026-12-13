@@ -138,6 +138,9 @@ TRANSLATIONS = {
     "&View": "&Zobrazit",
     "Show &Search Field": "Zobrazit &vyhledávací pole",
     "Show or hide the search field": "Zobrazit nebo skrýt vyhledávací pole",
+    "Show &Categories in Feed Tree": "Zobrazit &kategorie ve stromu zdrojů",
+    "Group feeds into category folders, or show only a list of feeds":
+        "Seskupit zdroje do složek kategorií, nebo zobrazit jen seznam zdrojů",
     "Show/Hide &Player (Ctrl+P)": "Zobrazit/skrýt &přehrávač (Ctrl+P)",
     "Show or hide the media player window": "Zobrazit nebo skrýt okno přehrávače",
     "Sort &By": "Ř&adit podle",
